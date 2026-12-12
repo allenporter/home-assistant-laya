@@ -14,7 +14,7 @@ from homeassistant.helpers import (
     entity_registry as er,
     intent,
 )
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.laya.speculative.context import DecisionContext
 
@@ -247,7 +247,12 @@ def load_synthetic_home_fixtures(
             device_id=dev_id,
         )
         if area_id:
-            entity_reg.async_update_entity(reg_entry.entity_id, area_id=area_id)
+            if not reg_entry.entity_name:
+                entity_reg.async_update_entity(
+                    reg_entry.entity_id, name=name, area_id=area_id
+                )
+            else:
+                entity_reg.async_update_entity(reg_entry.entity_id, area_id=area_id)
 
         raw_state = ent.get("state")
         if raw_state is None:

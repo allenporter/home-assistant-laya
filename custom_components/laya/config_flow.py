@@ -57,7 +57,10 @@ class LayaConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
 
-        return self.async_show_form(step_id="user", data_schema=schema)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=schema,  # ty: ignore[invalid-argument-type]
+        )
 
     @staticmethod
     @callback
@@ -153,4 +156,7 @@ class LayaOptionsFlowHandler(OptionsFlow):
             }
         )
 
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=schema,  # ty: ignore[invalid-argument-type]
+        )
