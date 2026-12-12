@@ -3,16 +3,14 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Mapping
 import gc
 import logging
-from typing import Any
-from typing_extensions import override
+from collections.abc import Callable, Mapping
+from typing import Any, override
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.event import async_call_later
 
-from .speculative.scoring.engine import DecisionEngine, PredictionResult
 from .speculative.models import (
     Answer,
     ChoiceAnswer,
@@ -23,6 +21,7 @@ from .speculative.models import (
     ScoreAnswer,
     ScoreQuestion,
 )
+from .speculative.scoring.engine import DecisionEngine, PredictionResult
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -149,7 +148,7 @@ class LocalLayaEngine(DecisionEngine):
 
     def _load_model_sync(self) -> Any:
         """Synchronously load the Laya model checkpoint."""
-        import laya
+        import laya  # noqa: PLC0415
 
         kwargs: dict[str, Any] = {}
         if self._device != "auto":

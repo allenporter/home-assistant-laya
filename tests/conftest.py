@@ -1,7 +1,7 @@
 """Fixtures for the custom component."""
 
-from collections.abc import AsyncGenerator, Callable, Generator
 import logging
+from collections.abc import AsyncGenerator, Callable, Generator
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -15,7 +15,6 @@ from custom_components.laya.const import (
     CONF_DEVICE,
     DOMAIN,
 )
-
 from custom_components.laya.engine import (
     LocalLayaEngine,
     async_unload_all_models,
@@ -33,7 +32,7 @@ pytest_plugins = [
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(
     enable_custom_integrations: None,
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """Enable custom integration."""
     _ = enable_custom_integrations  # unused
     yield
@@ -48,7 +47,7 @@ def mock_engine_fixture() -> FakeDecisionEngine:
 @pytest.fixture(name="mock_local_engine", autouse=True)
 def mock_local_engine_fixture(
     mock_engine: FakeDecisionEngine,
-) -> Generator[FakeDecisionEngine, None, None]:
+) -> Generator[FakeDecisionEngine]:
     """Patch LocalLayaEngine to use FakeDecisionEngine in tests."""
     with patch(
         "custom_components.laya.LocalLayaEngine",
@@ -58,7 +57,7 @@ def mock_local_engine_fixture(
 
 
 @pytest.fixture(name="mock_model")
-def mock_model_fixture() -> Generator[MagicMock, None, None]:
+def mock_model_fixture() -> Generator[MagicMock]:
     """Fixture for mocked Laya model."""
     mock = MagicMock()
     mock.predict.return_value = {
@@ -79,7 +78,7 @@ def mock_load_fixture(mock_model: MagicMock) -> MagicMock:
 @pytest.fixture(name="create_local_engine")
 async def create_local_engine_fixture(
     mock_load: MagicMock,
-) -> AsyncGenerator[Callable[..., LocalLayaEngine], None]:
+) -> AsyncGenerator[Callable[..., LocalLayaEngine]]:
     """Factory fixture for LocalLayaEngine with automatic teardown."""
     await async_unload_all_models()
     engines: list[LocalLayaEngine] = []
@@ -134,7 +133,7 @@ async def mock_setup_integration(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     platforms: list[Platform],
-) -> AsyncGenerator[None, None]:
+) -> AsyncGenerator[None]:
     """Set up the integration."""
     with patch(f"custom_components.{DOMAIN}.PLATFORMS", platforms):
         assert await async_setup_component(hass, DOMAIN, {})
