@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any, ClassVar
+
 import voluptuous as vol
 from homeassistant.helpers import intent
 
@@ -22,7 +24,7 @@ class DummyValidHandler(intent.IntentHandler):
     """Intent handler with supported slots."""
 
     intent_type = "HassTurnOn"
-    slot_schema = {
+    slot_schema: ClassVar[dict[Any, Any]] = {
         vol.Required("name"): str,
         vol.Optional("area"): str,
     }
@@ -32,7 +34,7 @@ class DummyUnsupportedHandler(intent.IntentHandler):
     """Intent handler with unsupported required slots."""
 
     intent_type = "CustomUnsupportedIntent"
-    slot_schema = {
+    slot_schema: ClassVar[dict[Any, Any]] = {
         vol.Required("unsupported_custom_slot"): str,
     }
 
@@ -41,14 +43,20 @@ class DummyPlatformHandler(intent.IntentHandler):
     """Intent handler specifying target platforms."""
 
     intent_type = "HassMediaPause"
-    platforms = {"media_player"}
+
+    def __init__(self) -> None:
+        """Initialize the dummy platform handler."""
+        self.platforms = {"media_player"}
 
 
 class DummyLightHandler(intent.IntentHandler):
     """Intent handler specifying light platform."""
 
     intent_type = "HassLightSet"
-    platforms = {"light"}
+
+    def __init__(self) -> None:
+        """Initialize the dummy light handler."""
+        self.platforms = {"light"}
 
 
 def test_tokenize_and_lexical_score() -> None:

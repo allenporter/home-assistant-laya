@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
-
 from typing import cast
+
+import pytest
 
 from custom_components.laya.speculative.hydration.models import HydratedPayload
 from custom_components.laya.speculative.models import (
