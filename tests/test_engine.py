@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from custom_components.laya.engine import LocalLayaEngine
-from custom_components.laya.speculative.models import ChoiceQuestion
+from custom_components.laya.speculative.models import ChoiceAnswer, ChoiceQuestion
 
 TEST_QUESTIONS = {"q": ChoiceQuestion("test", {"opt1": "1"})}
 
@@ -45,6 +45,7 @@ async def test_local_engine_keepalive_resets_idle_timer(
     engine = create_local_engine(idle_timeout=0.08)
 
     res = await engine.async_predict("hello", TEST_QUESTIONS)
+    assert isinstance(res.answers["q"], ChoiceAnswer)
     assert res.answers["q"].choice == "opt1"
     assert engine.loaded
     assert mock_load.call_count == 1
@@ -53,6 +54,7 @@ async def test_local_engine_keepalive_resets_idle_timer(
     await asyncio.sleep(0.04)
     assert engine.loaded
     res2 = await engine.async_predict("hello again", TEST_QUESTIONS)
+    assert isinstance(res2.answers["q"], ChoiceAnswer)
     assert res2.answers["q"].choice == "opt1"
     assert engine.loaded
     assert mock_load.call_count == 1
@@ -65,6 +67,7 @@ async def test_local_engine_idle_timeout_unloads(
     engine = create_local_engine(idle_timeout=0.05)
 
     res = await engine.async_predict("hello", TEST_QUESTIONS)
+    assert isinstance(res.answers["q"], ChoiceAnswer)
     assert res.answers["q"].choice == "opt1"
     assert engine.loaded
 
@@ -86,6 +89,7 @@ async def test_local_engine_predict_reloads_after_unload(
     assert not engine.loaded
 
     res = await engine.async_predict("second", TEST_QUESTIONS)
+    assert isinstance(res.answers["q"], ChoiceAnswer)
     assert res.answers["q"].choice == "opt1"
     assert engine.loaded
     assert mock_load.call_count == 2
@@ -98,6 +102,7 @@ async def test_local_engine_zero_idle_timeout_unloads_immediately(
     """Test LocalLayaEngine with idle_timeout=0 unloads immediately after prediction."""
     engine = create_local_engine(idle_timeout=0.0)
     res = await engine.async_predict("test", TEST_QUESTIONS)
+    assert isinstance(res.answers["q"], ChoiceAnswer)
     assert res.answers["q"].choice == "opt1"
     assert mock_load.call_count == 1
     assert not engine.loaded
@@ -189,7 +194,9 @@ async def test_live_local_engine_turn_on_light(
     }
     try:
         res = await engine.async_predict("Turn on the light", questions)
+        assert isinstance(res.answers["intent"], ChoiceAnswer)
         assert res.answers["intent"].choice == "HassTurnOn"
+        assert isinstance(res.answers["target_domain"], ChoiceAnswer)
         assert res.answers["target_domain"].choice == "light"
     finally:
         await engine.async_unload(force=True)
