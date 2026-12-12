@@ -1,11 +1,11 @@
 """Tests for the laya component setup and unload."""
 
+from typing import cast
+from unittest.mock import MagicMock, patch
+
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
-
-from typing import cast
-from unittest.mock import MagicMock, patch
 
 from custom_components.laya import create_flow_from_options
 from custom_components.laya.const import (

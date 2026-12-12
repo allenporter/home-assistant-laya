@@ -6,12 +6,12 @@ the local Laya System One model running on CPU.
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator
 import os
+from collections.abc import AsyncGenerator
 
-from huggingface_hub import snapshot_download
 import huggingface_hub.constants as hf_constants
 import pytest
+from huggingface_hub import snapshot_download
 
 from custom_components.laya.const import (
     DEFAULT_COMPOUND_THRESHOLD,
@@ -37,7 +37,7 @@ def require_laya_model_fixture() -> None:
     os.environ["HF_HUB_OFFLINE"] = "1"
     try:
         snapshot_download("convaiinnovations/laya", local_files_only=True)
-    except Exception as err:
+    except Exception as err:  # noqa: BLE001
         pytest.fail(
             f"Laya model weights not found in local cache ({err}). "
             "Run './script/download-model' first."
@@ -100,7 +100,7 @@ def mock_laya_engine_fixture() -> DecisionEngine:
 @pytest.fixture(scope="module", name="live_engine")
 async def live_engine_fixture(
     require_laya_model: None,
-) -> AsyncGenerator[LocalLayaEngine, None]:
+) -> AsyncGenerator[LocalLayaEngine]:
     """Provide a warm LocalLayaEngine instance across test cases in the module.
 
     Depends on require_laya_model to ensure weights are present before loading.
