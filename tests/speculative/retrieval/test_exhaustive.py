@@ -4,16 +4,14 @@ from __future__ import annotations
 
 import pytest
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import (
-    area_registry as ar,
-    entity_registry as er,
-)
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import entity_registry as er
 
+from custom_components.laya.speculative.context import DecisionContext
 from custom_components.laya.speculative.request.models import ParsedRequest
 from custom_components.laya.speculative.retrieval.exhaustive import (
     ExhaustiveCandidateRetriever,
 )
-from custom_components.laya.speculative.context import DecisionContext
 from tests.common.fixture_loader import register_standard_intents
 
 
