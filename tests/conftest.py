@@ -105,12 +105,13 @@ async def mock_dependencies(
     assert await async_setup_component(hass, "homeassistant", {})
     assert await async_setup_component(hass, "intent", {})
     assert await async_setup_component(hass, "conversation", {})
+    assert await async_setup_component(hass, "ai_task", {})
 
 
 @pytest.fixture(name="platforms")
 def mock_platforms() -> list[Platform]:
     """Fixture for platforms loaded by the integration."""
-    return [Platform.CONVERSATION]
+    return [Platform.AI_TASK, Platform.CONVERSATION]
 
 
 @pytest.fixture(name="config_entry")

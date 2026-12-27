@@ -34,7 +34,7 @@ from .speculative.flow import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: tuple[Platform, ...] = (Platform.CONVERSATION,)
+PLATFORMS: tuple[Platform, ...] = (Platform.AI_TASK, Platform.CONVERSATION)
 
 
 def create_flow_from_options(options: Mapping[str, Any]) -> DecisionFlow:

@@ -35,6 +35,7 @@ class _ModelPoolEntry:
         self.device = device
         self.agent: Any = None
         self.load_lock = asyncio.Lock()
+        self.infer_lock = asyncio.Lock()
         self.active_consumers: int = 0
         self.idle_timer_cancel: Callable[[], None] | None = None
         self.idle_timeout: float | None = None
@@ -93,7 +94,10 @@ class _ModelPoolEntry:
             if self.agent is not None:
                 _LOGGER.debug("Unloading Laya model (%s) from memory", self.device)
                 self.agent = None
-                gc.collect()
+                if self.hass is not None:
+                    await self.hass.async_add_executor_job(gc.collect)
+                else:
+                    await asyncio.to_thread(gc.collect)
 
 
 _LOADED_MODELS: dict[str, _ModelPoolEntry] = {}
@@ -250,14 +254,15 @@ class LocalLayaEngine(DecisionEngine):
                 else:
                     serialized_questions[qid] = dict(q)
 
-            if self._hass is not None:
-                raw_res = await self._hass.async_add_executor_job(
-                    self._predict_sync, state, serialized_questions
-                )
-            else:
-                raw_res = await asyncio.to_thread(
-                    self._predict_sync, state, serialized_questions
-                )
+            async with entry.infer_lock:
+                if self._hass is not None:
+                    raw_res = await self._hass.async_add_executor_job(
+                        self._predict_sync, state, serialized_questions
+                    )
+                else:
+                    raw_res = await asyncio.to_thread(
+                        self._predict_sync, state, serialized_questions
+                    )
         finally:
             entry.active_consumers -= 1
             if entry.active_consumers == 0:
@@ -288,14 +293,18 @@ class LocalLayaEngine(DecisionEngine):
                     action=action if isinstance(action, dict) else {},
                 )
             elif qtype == "noul":
+                if "noul" not in ans_data:
+                    continue
                 answers[qid] = NoulAnswer(
-                    noul=float(ans_data.get("noul", 0.0)),
+                    noul=float(ans_data["noul"]),
                     confidence=conf,
                     action=action if isinstance(action, dict) else {},
                 )
             elif qtype == "score":
+                if "score" not in ans_data:
+                    continue
                 answers[qid] = ScoreAnswer(
-                    score=float(ans_data.get("score", 0.0)),
+                    score=float(ans_data["score"]),
                     confidence=conf,
                     probabilities={
                         str(k): float(v)
